@@ -108,6 +108,18 @@ const server = http.createServer((req, res) => {
     res.end('ok');
     return;
   }
+  if (req.url === '/diag') {
+    let info = {};
+    try {
+      const cfg = JSON.parse(fs.readFileSync('/tmp/config.json', 'utf8'));
+      const ib = (cfg.inbounds && cfg.inbounds[0]) || {};
+      const ss = ib.streamSettings || {};
+      info = { network: ss.network, mode: (ss.xhttpSettings || {}).mode, path: (ss.xhttpSettings || {}).path, ws_path_env: process.env.WS_PATH };
+    } catch (e) { info = { error: e.message }; }
+    res.writeHead(200, { 'Content-Type': 'application/json' });
+    res.end(JSON.stringify(info));
+    return;
+  }
   if (req.method === 'OPTIONS') {
     res.writeHead(204, {
       'Access-Control-Allow-Origin': '*',
@@ -120,7 +132,7 @@ const server = http.createServer((req, res) => {
   const upstream = http.request(
     { host: '127.0.0.1', port: XRAY_PORT, path: req.url, method: req.method, headers: req.headers },
     (up) => {
-            console.log('[front] proxy ' + req.method + ' ' + req.url + ' -> upstream ' + up.statusCode);
+            console.log('[front] proxy ' + req.method + ' ' + JSON.stringify(req.url) + ' -> upstream ' + up.statusCode);
             const headers = Object.assign({}, up.headers, { 'access-control-allow-origin': '*' });
         res.writeHead(up.statusCode || 502, headers);
       up.pipe(res);
