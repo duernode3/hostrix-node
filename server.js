@@ -108,10 +108,20 @@ const server = http.createServer((req, res) => {
     res.end('ok');
     return;
   }
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, {
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type',
+    });
+    res.end();
+    return;
+  }
   const upstream = http.request(
     { host: '127.0.0.1', port: XRAY_PORT, path: req.url, method: req.method, headers: req.headers },
     (up) => {
-      res.writeHead(up.statusCode || 502, up.headers);
+            const headers = Object.assign({}, up.headers, { 'access-control-allow-origin': '*' });
+        res.writeHead(up.statusCode || 502, headers);
       up.pipe(res);
     }
   );

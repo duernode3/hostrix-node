@@ -60,9 +60,9 @@ cat > "$CONFIG" <<EOF
         "decryption": "none"
       },
       "streamSettings": {
-        "network": "ws",
+        "network": "xhttp",
         "security": "none",
-        "wsSettings": { "path": "$WS_PATH" }
+        "xhttpSettings": { "path": "$WS_PATH", "mode": "packet-up" }
       },
       "sniffing": {
         "enabled": true,
@@ -78,5 +78,5 @@ cat > "$CONFIG" <<EOF
 }
 EOF
 
-echo "[entrypoint] xray VLESS+WS listening on 0.0.0.0:$PORT path=$WS_PATH" >&2
+echo "[entrypoint] xray VLESS+XHTTP(packet-up) listening on 0.0.0.0:$PORT path=$WS_PATH" >&2
 exec "$BIN" run -config "$CONFIG"
