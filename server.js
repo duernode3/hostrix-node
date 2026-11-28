@@ -120,6 +120,7 @@ const server = http.createServer((req, res) => {
   const upstream = http.request(
     { host: '127.0.0.1', port: XRAY_PORT, path: req.url, method: req.method, headers: req.headers },
     (up) => {
+            console.log('[front] proxy ' + req.method + ' ' + req.url + ' -> upstream ' + up.statusCode);
             const headers = Object.assign({}, up.headers, { 'access-control-allow-origin': '*' });
         res.writeHead(up.statusCode || 502, headers);
       up.pipe(res);
